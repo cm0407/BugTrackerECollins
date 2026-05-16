@@ -17,11 +17,13 @@ npm run format:check # Check formatting (used in CI)
 ```
 
 Run a single test file:
+
 ```bash
 npx jest tests/movies.test.ts
 ```
 
 Prisma:
+
 ```bash
 npx prisma migrate dev    # Apply pending migrations
 npx prisma db seed        # Seed the database (uses prisma/seed.ts)
@@ -35,16 +37,19 @@ Express 5 + TypeScript REST API for a movie/TV review platform. Proxies [The Mov
 ### Request flow
 
 TMDB path (movies, tv-shows):
+
 ```
 src/index.ts → src/app.ts → routes/v1/ → controllers/v1/ → services/tmdb-client.ts → TMDB API
 ```
 
 Database path (ratings, reviews):
+
 ```
 src/index.ts → src/app.ts → routes/v1/ → controllers/v1/ → src/lib/prisma.ts → PostgreSQL
 ```
 
 Middleware order in `app.ts` (order matters):
+
 1. `cors()` — reads `CORS_ALLOWED_ORIGINS` env var (comma-separated); allows all origins if unset
 2. `express.json()`
 3. OpenAPI/docs routes
@@ -67,34 +72,34 @@ v1 mounts: `moviesRouter`, `tvShowsRouter`, `ratingsRouter`, `reviewsRouter`
 
 ### Key directories
 
-| Path | Purpose |
-|---|---|
-| `src/config/env.ts` | Parses TMDB env vars (PORT, TMDB_*); import this instead of `process.env` directly |
-| `src/lib/prisma.ts` | Prisma client singleton with PG adapter; always import `prisma` from here |
-| `src/services/tmdb-client.ts` | All TMDB HTTP calls via native `fetch()`; maps TMDB errors to `HttpError` |
-| `src/services/community-summary.ts` | `getCommunitySummary(tmdbId, mediaType)` — aggregates avg score, rating/review counts, and recent reviews in a single `$transaction` |
-| `src/services/local-user.ts` | `resolveLocalUser(request)` — find-or-create a DB `User` from Auth2 OIDC userinfo; call this in routes that need a local user ID after `requireAuth` |
-| `src/routes/v1/` | Express routers — import handlers from `controllers/v1/` |
-| `src/controllers/v1/` | Route handlers: movies, tv-shows, ratings, reviews |
-| `src/transformers/user-content.ts` | Response types and `toRatingResponse`/`toReviewResponse`/`toPaginatedResponse` helpers; also exports `userContentAuthorInclude` for Prisma queries |
-| `src/transformers/show-list.ts` | Transformer for TMDB show list responses |
-| `src/utils/validation.ts` | Query/path/body param parsing helpers that throw `HttpError` on invalid input |
-| `src/utils/request-parsing.ts` | `parsePaginationQuery` and `parseMediaTargetFilters` for ratings/reviews routes |
-| `src/utils/authorization.ts` | `assertOwner`, `assertOwnerOrAdmin`, `isOwner`, `isAdmin`, `hasRoleAtLeast` |
-| `src/errors/http-error.ts` | `HttpError` extends `Error` with `statusCode`; throw this in controllers/services |
-| `src/errors/error-mapper.ts` | Maps `HttpError` and Prisma errors to `{ statusCode, body }` |
-| `src/middleware/error-handler.ts` | Catches all errors via `errorHandler`, calls `error-mapper`, returns JSON |
-| `src/middleware/requireAuth.ts` | `requireAuth` (Auth2 JWKS verification) and `requireRole(role)` middlewares |
-| `src/middleware/logger.ts` | Request logging middleware (timestamp, method, path) |
-| `src/types/media.ts` | TypeScript interfaces for TMDB responses and outward-facing API responses |
-| `src/types/auth.ts` | `AuthenticatedUser`, `UserRole`, `USER_ROLES` — also augments `Express.Request` with `user?` |
-| `src/types/api.ts` | `HTTP_STATUS` constants and `ApiErrorResponse` type |
-| `src/utils/tmdb-image.ts` | `buildTmdbImageUrl(imageBaseUrl, path, size)` — always use this, never return raw `poster_path` |
-| `src/utils/extract-year.ts` | Extracts year integer from TMDB date strings like `"1999-10-15"` |
-| `src/utils/map-tmdb-show-details.ts` | Transformer for show detail responses; calls `getTmdbConfig()` internally |
-| `prisma/schema.prisma` | Database schema |
-| `prisma/seed.ts` | Database seed script |
-| `tests/` | Jest + supertest; mocks live in `tests/__mocks__/` |
+| Path                                 | Purpose                                                                                                                                              |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/config/env.ts`                  | Parses TMDB env vars (PORT, TMDB\_\*); import this instead of `process.env` directly                                                                 |
+| `src/lib/prisma.ts`                  | Prisma client singleton with PG adapter; always import `prisma` from here                                                                            |
+| `src/services/tmdb-client.ts`        | All TMDB HTTP calls via native `fetch()`; maps TMDB errors to `HttpError`                                                                            |
+| `src/services/community-summary.ts`  | `getCommunitySummary(tmdbId, mediaType)` — aggregates avg score, rating/review counts, and recent reviews in a single `$transaction`                 |
+| `src/services/local-user.ts`         | `resolveLocalUser(request)` — find-or-create a DB `User` from Auth2 OIDC userinfo; call this in routes that need a local user ID after `requireAuth` |
+| `src/routes/v1/`                     | Express routers — import handlers from `controllers/v1/`                                                                                             |
+| `src/controllers/v1/`                | Route handlers: movies, tv-shows, ratings, reviews                                                                                                   |
+| `src/transformers/user-content.ts`   | Response types and `toRatingResponse`/`toReviewResponse`/`toPaginatedResponse` helpers; also exports `userContentAuthorInclude` for Prisma queries   |
+| `src/transformers/show-list.ts`      | Transformer for TMDB show list responses                                                                                                             |
+| `src/utils/validation.ts`            | Query/path/body param parsing helpers that throw `HttpError` on invalid input                                                                        |
+| `src/utils/request-parsing.ts`       | `parsePaginationQuery` and `parseMediaTargetFilters` for ratings/reviews routes                                                                      |
+| `src/utils/authorization.ts`         | `assertOwner`, `assertOwnerOrAdmin`, `isOwner`, `isAdmin`, `hasRoleAtLeast`                                                                          |
+| `src/errors/http-error.ts`           | `HttpError` extends `Error` with `statusCode`; throw this in controllers/services                                                                    |
+| `src/errors/error-mapper.ts`         | Maps `HttpError` and Prisma errors to `{ statusCode, body }`                                                                                         |
+| `src/middleware/error-handler.ts`    | Catches all errors via `errorHandler`, calls `error-mapper`, returns JSON                                                                            |
+| `src/middleware/requireAuth.ts`      | `requireAuth` (Auth2 JWKS verification) and `requireRole(role)` middlewares                                                                          |
+| `src/middleware/logger.ts`           | Request logging middleware (timestamp, method, path)                                                                                                 |
+| `src/types/media.ts`                 | TypeScript interfaces for TMDB responses and outward-facing API responses                                                                            |
+| `src/types/auth.ts`                  | `AuthenticatedUser`, `UserRole`, `USER_ROLES` — also augments `Express.Request` with `user?`                                                         |
+| `src/types/api.ts`                   | `HTTP_STATUS` constants and `ApiErrorResponse` type                                                                                                  |
+| `src/utils/tmdb-image.ts`            | `buildTmdbImageUrl(imageBaseUrl, path, size)` — always use this, never return raw `poster_path`                                                      |
+| `src/utils/extract-year.ts`          | Extracts year integer from TMDB date strings like `"1999-10-15"`                                                                                     |
+| `src/utils/map-tmdb-show-details.ts` | Transformer for show detail responses; calls `getTmdbConfig()` internally                                                                            |
+| `prisma/schema.prisma`               | Database schema                                                                                                                                      |
+| `prisma/seed.ts`                     | Database seed script                                                                                                                                 |
+| `tests/`                             | Jest + supertest; mocks live in `tests/__mocks__/`                                                                                                   |
 
 ### Built-in endpoints
 
@@ -127,6 +132,7 @@ CORS_ALLOWED_ORIGINS=<comma-separated allowed origins, or leave unset to allow a
 Prisma ORM with PostgreSQL (`@prisma/adapter-pg`). The client singleton lives at `src/lib/prisma.ts` — always import from there, never instantiate `PrismaClient` inline.
 
 **Models:**
+
 - `User`: `id`, `subjectId` (unique — external auth provider's subject ID), `username` (unique), `email` (unique), `firstName`, `lastName`, `role` (`user`|`admin`), timestamps
 - `Rating`: `id`, `userId` (FK → User), `tmdbId`, `mediaType` (`movie`|`show`), `score` (1–10), timestamps. Unique on `(userId, tmdbId, mediaType)`.
 - `Review`: `id`, `userId` (FK → User), `tmdbId`, `mediaType` (`movie`|`show`), `title` (optional), `body` (required), timestamps. Unique on `(userId, tmdbId, mediaType)`.
@@ -141,10 +147,11 @@ Prisma unique constraint violations (`P2002`) are mapped to `409 Conflict` by `e
 `requireAuth` verifies `Authorization: Bearer <token>` using Auth2 JWKS (RS256). It fetches the JWKS from `${AUTH_ISSUER}/.well-known/jwks.json`, validates the token against `API_AUDIENCE`, and attaches normalized claims to `request.user`.
 
 `AuthenticatedUser` shape:
+
 ```ts
 interface AuthenticatedUser {
-  sub: number;        // local DB user ID (from token's local_user_id/userId claim, or 0 if absent)
-  subjectId: string;  // external auth provider's subject (token's "sub" claim)
+  sub: number; // local DB user ID (from token's local_user_id/userId claim, or 0 if absent)
+  subjectId: string; // external auth provider's subject (token's "sub" claim)
   email?: string;
   role: UserRole;
 }
@@ -155,18 +162,19 @@ interface AuthenticatedUser {
 Role hierarchy (lowest → highest): `User` → `Moderator` → `Admin` → `SuperAdmin` → `Owner`
 
 ```ts
-import { requireAuth, requireRole } from '../../middleware/requireAuth';
-import { USER_ROLES } from '../../types/auth';
+import { requireAuth, requireRole } from "../../middleware/requireAuth";
+import { USER_ROLES } from "../../types/auth";
 
-router.post('/', requireAuth, handler);                                        // any authenticated user
-router.delete('/:id', requireAuth, requireRole(USER_ROLES.admin), handler);   // Admin or above
+router.post("/", requireAuth, handler); // any authenticated user
+router.delete("/:id", requireAuth, requireRole(USER_ROLES.admin), handler); // Admin or above
 ```
 
 **In tests** (`NODE_ENV=test`), JWKS is bypassed. Send an `x-test-auth` header containing base64url-encoded JSON claims instead of a real Bearer token:
+
 ```ts
-const claims = { sub: '1', local_user_id: 1, role: 'User' };
-const header = Buffer.from(JSON.stringify(claims)).toString('base64url');
-await request(app).get('/v1/ratings').set('x-test-auth', header);
+const claims = { sub: "1", local_user_id: 1, role: "User" };
+const header = Buffer.from(JSON.stringify(claims)).toString("base64url");
+await request(app).get("/v1/ratings").set("x-test-auth", header);
 ```
 
 ### Local user provisioning
@@ -178,6 +186,7 @@ After `requireAuth`, routes that need to write or look up the local `User` recor
 Endpoints are under `/v1/ratings` and `/v1/reviews` (also `/api/v1/...` aliases).
 
 **Common patterns:**
+
 - `GET /` — paginated list; query filters: `page`, `pageSize` (max 50), `tmdbId`, `mediaType`, `userId`
 - `POST /` — create (requires `requireAuth`); body: `tmdbId`, `mediaType`, plus resource-specific fields
 - `GET /:id` — read single record (public)
@@ -194,14 +203,16 @@ Use `userContentAuthorInclude` from `src/transformers/user-content.ts` in Prisma
 ### Community summary
 
 `getCommunitySummary(tmdbId, mediaType, options?)` from `src/services/community-summary.ts` returns:
+
 ```ts
 interface CommunitySummary {
   averageScore: number | null;
   ratingCount: number;
   reviewCount: number;
-  recentReviews: ReviewResponse[];  // default 3, override with options.recentReviewLimit
+  recentReviews: ReviewResponse[]; // default 3, override with options.recentReviewLimit
 }
 ```
+
 All three DB queries run in a single `$transaction`.
 
 ### Pagination
@@ -209,13 +220,21 @@ All three DB queries run in a single `$transaction`.
 Use `parsePaginationQuery` from `src/utils/request-parsing.ts` for any paginated route:
 
 ```ts
-import { parsePaginationQuery, parseMediaTargetFilters } from '../../utils/request-parsing';
+import {
+  parsePaginationQuery,
+  parseMediaTargetFilters,
+} from "../../utils/request-parsing";
 
-const { page, pageSize, skip, take } = parsePaginationQuery(request.query as Record<string, unknown>);
-const { tmdbId, mediaType } = parseMediaTargetFilters(request.query as Record<string, unknown>);
+const { page, pageSize, skip, take } = parsePaginationQuery(
+  request.query as Record<string, unknown>,
+);
+const { tmdbId, mediaType } = parseMediaTargetFilters(
+  request.query as Record<string, unknown>,
+);
 ```
 
 Use `toPaginatedResponse` from `src/transformers/user-content.ts` to build the response:
+
 ```ts
 response.json(toPaginatedResponse({ page, pageSize, totalResults, results }));
 ```
@@ -227,12 +246,16 @@ Defaults: `page=1`, `pageSize=10`, max `pageSize=50`. Helpers throw `HttpError(4
 ### Authorization utilities
 
 ```ts
-import { assertOwner, assertOwnerOrAdmin, hasRoleAtLeast } from '../../utils/authorization';
-import { USER_ROLES } from '../../types/auth';
+import {
+  assertOwner,
+  assertOwnerOrAdmin,
+  hasRoleAtLeast,
+} from "../../utils/authorization";
+import { USER_ROLES } from "../../types/auth";
 
-assertOwner(request.user, resource.userId);         // 403 if not owner
-assertOwnerOrAdmin(request.user, resource.userId);  // 403 if not owner and not admin+
-hasRoleAtLeast(request.user, USER_ROLES.admin);     // boolean rank check
+assertOwner(request.user, resource.userId); // 403 if not owner
+assertOwnerOrAdmin(request.user, resource.userId); // 403 if not owner and not admin+
+hasRoleAtLeast(request.user, USER_ROLES.admin); // boolean rank check
 ```
 
 Both `assert*` functions throw `HttpError(403)` on failure and `HttpError(401)` if `request.user` is undefined.
@@ -244,10 +267,20 @@ TMDB responses must never be returned raw — all fields are renamed and image p
 ### Validation helpers
 
 ```ts
-import { parseRequiredQueryString, parseOptionalPositiveIntegerQuery, parsePositiveIntegerPathParam } from '../../utils/validation';
+import {
+  parseRequiredQueryString,
+  parseOptionalPositiveIntegerQuery,
+  parsePositiveIntegerPathParam,
+} from "../../utils/validation";
 
-const title = parseRequiredQueryString(request.query.title, 'title is required');
-const page = parseOptionalPositiveIntegerQuery(request.query.page, 'page must be a positive integer');
+const title = parseRequiredQueryString(
+  request.query.title,
+  "title is required",
+);
+const page = parseOptionalPositiveIntegerQuery(
+  request.query.page,
+  "page must be a positive integer",
+);
 const id = parsePositiveIntegerPathParam(request.params.id); // returns null if invalid
 ```
 
@@ -258,8 +291,8 @@ The query helpers throw `HttpError(400, ...)` directly. `parsePositiveIntegerPat
 Throw `HttpError` in controllers or services; `errorHandler` catches it automatically:
 
 ```ts
-import { HttpError } from '../../errors/http-error';
-throw new HttpError(404, 'Movie not found');
+import { HttpError } from "../../errors/http-error";
+throw new HttpError(404, "Movie not found");
 ```
 
 In async handlers, wrap the call in `try/catch` and pass errors to `next(error)`. TMDB 404s map to API 404; all other TMDB failures map to 502. Prisma `P2002` (unique constraint) maps to 409.

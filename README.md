@@ -22,8 +22,8 @@ A public bug-report form built with Next.js. Visitors submit bug reports against
 ### 1. Clone the repo
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/YOUR-REPO-NAME.git
-cd YOUR-REPO-NAME
+git clone https://github.com/cm0407/BugTrackerECollins.git
+cd BugTrackerECollins
 ```
 
 ### 2. Install dependencies
@@ -60,12 +60,12 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Available Commands
 
-| Command         | Description                        |
-| --------------- | ---------------------------------- |
-| `npm run dev`   | Start dev server (Turbopack)       |
-| `npm run build` | Build for production               |
-| `npm start`     | Run the production build           |
-| `npm run lint`  | Run ESLint                         |
+| Command         | Description                  |
+| --------------- | ---------------------------- |
+| `npm run dev`   | Start dev server (Turbopack) |
+| `npm run build` | Build for production         |
+| `npm start`     | Run the production build     |
+| `npm run lint`  | Run ESLint                   |
 
 ---
 
@@ -97,6 +97,7 @@ lib/
 The form calls `POST /v1/issues` on the backend. No authentication is required.
 
 **Request body:**
+
 ```json
 {
   "title": "string (required)",
@@ -107,6 +108,7 @@ The form calls `POST /v1/issues` on the backend. No authentication is required.
 ```
 
 **UI states handled:**
+
 - **Success (201)** — confirmation message, form resets
 - **Validation error (400)** — inline error shown next to the offending field
 - **Network/server failure (5xx)** — friendly message, typed content preserved for retry
